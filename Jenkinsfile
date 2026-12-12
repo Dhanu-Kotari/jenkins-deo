@@ -3,7 +3,7 @@ pipeline{
     stages{
         stage("test"){
             when{
-                changeset "p1"
+                changeset "ff"
             }
             steps{
                 echo "its testing stage"
@@ -12,7 +12,7 @@ pipeline{
         }
         stage("dev"){
             when{
-                changeset "p1"
+                changeset "ff"
             }
             steps{
                 echo "its developmet stage"
