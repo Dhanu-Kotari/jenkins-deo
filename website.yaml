@@ -1,92 +1,75 @@
+
 ---
-hosts: localhost
-   become: yes
-   tasks:
-name: Installing the packagesssssss
-       yum:
-         name: httpd
-         state: present
-       register: insta_st
+- hosts: localhost
+  become: yes
 
+  tasks:
+    - name: Installing the packages
+      yum:
+        name: httpd
+        state: present
+      register: insta_st
 
+    - name: Displaying insta variable
+      set_fact:
+        inst_conf: "{{ insta_st['rc'] | default(0) }}"
 
+    - name: Confirming package is installed
+      debug:
+        msg: "Package httpd or apache installed"
+      when:
+        - inst_conf | int == 0
 
-name: displaying insta vaaariable
-       set_fact:
-           inst_conf: "{{ insta_st['rc'] }}"   
+    - name: Starting the httpd service
+      service:
+        name: httpd
+        state: started
+      when:
+        - inst_conf | int == 0
 
+    - name: Checking service is running or not
+      shell: service httpd status
+      register: sestatus
+      changed_when: false
+      failed_when: false
 
+    - name: Capturing the service status
+      set_fact:
+        se_conf: "{{ sestatus['rc'] }}"
 
+    - name: Service is running
+      debug:
+        msg: "Service httpd is running"
+      when:
+        - se_conf | int == 0
 
-name: confirming package is installed
-       debug:
-         msg: "Package httpd or apache instaleld"
-       when:
-inst_conf|int == 0     
-  
+    - name: Creating HTML file
+      lineinfile:
+        path: /var/www/html/index.html
+        line: "FINAL TESTING"
+        create: yes
 
+    - name: Confirming index file exists or not
+      stat:
+        path: /var/www/html/index.html
+      register: file_deta
 
-name: Starti e httpd service
-       service:
-          name: httpd
-          state: started
-       when:
-inst_conf|int  == 0
+    - name: Confirming file index.html exists
+      debug:
+        msg: "{{ file_deta['stat']['exists'] }}"
 
+    - name: Confirming file exists
+      debug:
+        msg: "/var/www/html/index.html file exists"
+      when:
+        - file_deta['stat']['exists'] == true
 
-
-
-name: checking service is runnibg or not
-       shell:
-          "service httpd status"
-       register: sestatus
-
-
-
-
-name: capturing the ervice status
-       set_fact:
-         se_conf: "{{ sestatus['rc'] }}"     
-
-
-name: service is runnin
-       debug:
-         msg: "service httpd is running"
-       when:
-se_conf|int  == 0    
-
-
-name: creatg html file
-       lineinfile:
-           path: /var/www/html/index.html
-           line: "FINAL TESTIG"
-           create: yes
-
-
-name: confirmg index file exists or not
-       stat:
-         path: /var/www/html/index.html
-       register: file_deta
-
-
-name: coonfirming file index.html exsists
-       debug:
-          msg: "{{ file_deta['stat']['exists'] }}"     
-
-
-name: cofirming file exsists
-       debug:
-         msg: "/var/www/html/index.html file exsists"
-       when:
-file_deta['stat']['exists'] == true
-
-
-name: cofrming wheiste is workig or nt
-       uri:
+    - name: Confirming website is working or not
+      uri:
         url: "http://localhost:80"
-       register: webret
+      register: webret
+      failed_when: false
 
-
-name: verofyying  webiste working or no
-       debug:
-         msg: "{{ webret }}"
+    - name: Verifying website is working or not
+      debug:
+        msg: "{{ webret }}"
