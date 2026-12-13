@@ -12,7 +12,7 @@
 
     - name: Displaying insta variable
       set_fact:
-        inst_conf: "{{ insta_st['rc'] | default(0) }}"
+        inst_conf: "{{ insta_st['rc'] }}"
 
     - name: Confirming package is installed
       debug:
@@ -30,8 +30,7 @@
     - name: Checking service is running or not
       shell: service httpd status
       register: sestatus
-      changed_when: false
-      failed_when: false
+
 
     - name: Capturing the service status
       set_fact:
@@ -68,7 +67,7 @@
       uri:
         url: "http://localhost:80"
       register: webret
-      failed_when: false
+      
 
     - name: Verifying website is working or not
       debug:
