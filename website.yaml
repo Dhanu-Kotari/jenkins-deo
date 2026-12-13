@@ -11,7 +11,7 @@ name: Installing the packagesssssss
 
 
 
-name: displaying insta variable
+name: displaying insta vaaariable
        set_fact:
            inst_conf: "{{ insta_st['rc'] }}"   
 
